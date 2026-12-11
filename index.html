@@ -114,6 +114,10 @@
     font-weight: 700;
     cursor: pointer;
   }
+  .rate-btn.live {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.3);
+  }
   .xp-section { margin-top: 4px; position: relative; z-index: 2; }
   .xp-info { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
   .xp-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
@@ -333,7 +337,7 @@
     <div class="balance-amount" id="balanceDisplay" onclick="toggleCurrencyView()">C$ 0.00</div>
     <div class="usd-row">
       <button class="usd-pill" id="usdToggleBtn" onclick="toggleCurrencyView()">≈ US$ 0.00</button>
-      <button class="rate-btn" id="rateBtn" onclick="changeExchangeRate()">Tasa: 36.62</button>
+      <button class="rate-btn" id="rateBtn" onclick="changeExchangeRate()">Tasa: 37.08</button>
     </div>
     <div class="xp-section">
       <div class="xp-info">
@@ -435,6 +439,7 @@
   const STORAGE_KEY = 'alcancia_datos_maestro';
   let billMode = 'save';
   let showUsdMain = false;
+  let rateIsLive = false;
 
   function loadAndMigrateData() {
     let saved = localStorage.getItem(STORAGE_KEY);
@@ -450,7 +455,7 @@
       goalName: '',
       goalTarget: 0,
       hasShield: false,
-      usdRate: 36.62
+      usdRate: 37.08
     };
 
     if (saved) {
@@ -484,21 +489,40 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
+  async function fetchLiveExchangeRate() {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const json = await res.json();
+      if (json && json.rates && typeof json.rates.NIO === 'number') {
+        data.usdRate = Number(json.rates.NIO.toFixed(2));
+        rateIsLive = true;
+        saveData();
+        render();
+      }
+    } catch (e) {
+      rateIsLive = false;
+    }
+  }
+
   function toggleCurrencyView() {
     showUsdMain = !showUsdMain;
     render();
   }
 
   function changeExchangeRate() {
-    const current = data.usdRate || 36.62;
-    const input = prompt('Ingresa el tipo de cambio actual (Cordobas por 1 Dolar):', current);
-    if (input === null) return;
+    const current = data.usdRate || 37.08;
+    const input = prompt('La tasa se actualiza sola al abrir con internet. Si deseas fijar otra manualmente, escribela aqui (o cancela para volver a sincronizar):', current);
+    if (input === null) {
+      fetchLiveExchangeRate();
+      return;
+    }
     const val = parseFloat(input);
     if (isNaN(val) || val <= 0) {
       alert('Ingresa una tasa valida.');
       return;
     }
     data.usdRate = val;
+    rateIsLive = false;
     saveData();
     render();
   }
@@ -690,7 +714,7 @@
           goalName: '',
           goalTarget: 0,
           hasShield: false,
-          usdRate: 36.62
+          usdRate: 37.08
         }, parsed);
         saveData();
         render();
@@ -894,7 +918,7 @@
   }
 
   function render() {
-    const rate = data.usdRate || 36.62;
+    const rate = data.usdRate || 37.08;
     const usdVal = data.balance / rate;
     const cordobasFmt = 'C$ ' + data.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     const usdFmt = 'US$ ' + usdVal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -908,7 +932,10 @@
       document.getElementById('balanceDisplay').innerText = cordobasFmt;
       document.getElementById('usdToggleBtn').innerText = '≈ ' + usdFmt;
     }
-    document.getElementById('rateBtn').innerText = 'Tasa: ' + rate.toFixed(2);
+
+    const rateBtn = document.getElementById('rateBtn');
+    rateBtn.innerText = 'Tasa: ' + rate.toFixed(2) + (rateIsLive ? ' (AUTO)' : '');
+    rateBtn.className = 'rate-btn' + (rateIsLive ? ' live' : '');
 
     const streakEl = document.getElementById('streakBadge');
     streakEl.innerText = data.streak + (data.streak === 1 ? ' DIA' : ' DIAS') + (data.hasShield ? ' [ESC]' : '');
@@ -970,6 +997,7 @@
   }
 
   render();
+  fetchLiveExchangeRate();
 </script>
 </body>
 </html>
