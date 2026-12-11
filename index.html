@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alcancia 4.1 - Holographic Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #07090e;
+    color: #fff;
+    min-height: 100vh;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  .container { width: 100%; max-width: 420px; perspective: 1000px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .app-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #38bdf8; }
+  .badges-top { display: flex; gap: 6px; align-items: center; }
+  .xp-pill {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #38bdf8;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .streak-badge {
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 0 15px rgba(255, 81, 47, 0.4);
+  }
+  .wallet-card {
+    background: linear-gradient(135deg, #161b26 0%, #0f172a 100%);
+    border-radius: 24px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 18px 38px rgba(0,0,0,0.65), 0 0 28px var(--glow-color, rgba(0, 242, 254, 0.25));
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out, box-shadow 0.4s ease;
+    margin-bottom: 14px;
+    touch-action: pan-y;
+  }
+  .wallet-card.skin-plata { background: linear-gradient(135deg, #27303f 0%, #111827 50%, #334155 100%); }
+  .wallet-card.skin-oro { background: linear-gradient(135deg, #2b2108 0%, #141109 60%, #3f2e08 100%); }
+  .wallet-card.skin-diamante {
+    background: linear-gradient(135deg, #061826 0%, #030712 50%, #0c2d48 100%);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+  }
+  .holo-sheen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.22) 0%, rgba(56,189,248,0.08) 35%, transparent 70%);
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+  .rank-pill {
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--rank-color, #cd7f32);
+    color: var(--rank-color, #cd7f32);
+  }
+  .skin-btn {
+    background: rgba(255,255,255,0.12);
+    color: #f1f5f9;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .balance-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 2; }
+  .balance-amount { font-size: 38px; font-weight: 800; margin: 4px 0 14px 0; color: #ffffff; position: relative; z-index: 2; }
+  .xp-section { margin-top: 6px; position: relative; z-index: 2; }
+  .xp-info { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
+  .xp-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
+  .xp-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--rank-color, #cd7f32);
+    box-shadow: 0 0 10px var(--rank-color, #cd7f32);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+  .bills-section, .medals-box {
+    background: #111520;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .bills-title, .medals-title {
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mode-toggle {
+    display: flex;
+    background: #080a0f;
+    border-radius: 10px;
+    padding: 2px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .mode-btn {
+    padding: 4px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+  }
+  .mode-btn.active-save { background: #0284c7; color: #fff; }
+  .mode-btn.active-withdraw { background: #e11d48; color: #fff; }
+  .bills-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .bill-btn {
+    padding: 10px 2px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    cursor: pointer;
+  }
+  .bill-btn:active { transform: scale(0.92); }
+  .b-10 { background: linear-gradient(135deg, #0284c7, #0369a1); }
+  .b-20 { background: linear-gradient(135deg, #ea580c, #c2410c); }
+  .b-50 { background: linear-gradient(135deg, #7e22ce, #581c87); }
+  .b-100 { background: linear-gradient(135deg, #dc2626, #991b1b); }
+  .b-500 { background: linear-gradient(135deg, #92400e, #78350f); }
+  .bills-grid.withdraw-mode .bill-btn {
+    background: linear-gradient(135deg, #be123c, #881337);
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+  .medals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .medal {
+    background: #090b10;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 7px 4px;
+    text-align: center;
+    opacity: 0.35;
+    filter: grayscale(1);
+    transition: all 0.3s ease;
+  }
+  .medal.unlocked { opacity: 1; filter: grayscale(0); border-color: var(--m-color); box-shadow: 0 0 12px var(--m-glow); }
+  .medal-icon {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    margin: 0 auto 4px auto;
+    background: var(--m-color);
+    color: #090b10;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .medal-name { font-size: 10px; font-weight: 700; color: #e2e8f0; }
+  .controls {
+    background: #111520;
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 14px;
+  }
+  .input-group { display: flex; flex-direction: column; gap: 9px; margin-bottom: 11px; }
+  input {
+    width: 100%;
+    background: #080a0f;
+    border: 1px solid #262d3d;
+    color: #fff;
+    padding: 13px;
+    border-radius: 13px;
+    font-size: 15px;
+    outline: none;
+  }
+  input:focus { border-color: #38bdf8; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { border: none; padding: 13px; border-radius: 13px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:active { transform: scale(0.96); }
+  .btn-save { background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%); color: #050811; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3); }
+  .btn-withdraw { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+  .tools-bar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; margin-bottom: 18px; }
+  .btn-tool { background: #111520; color: #94a3b8; border: 1px solid rgba(255,255,255,0.08); padding: 10px 4px; font-size: 10px; border-radius: 12px; }
+  .btn-audit { color: #34d399; border-color: rgba(52, 211, 153, 0.25); }
+  .btn-empty { color: #fb7185; border-color: rgba(244, 63, 94, 0.25); }
+  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: #94a3b8; font-weight: 600; }
+  .history-list { display: flex; flex-direction: column; gap: 9px; }
+  .tx-item {
+    background: #111520;
+    padding: 13px 15px;
+    border-radius: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .tx-note { font-weight: 600; font-size: 14px; color: #f1f5f9; }
+  .tx-date { font-size: 11px; color: #64748b; margin-top: 3px; }
+  .tx-amount.plus { color: #34d399; font-weight: 700; font-size: 15px; }
+  .tx-amount.minus { color: #fb7185; font-weight: 700; font-size: 15px; }
+  .coin-particle {
+    position: fixed;
+    background: linear-gradient(135deg, #fde047, #eab308);
+    color: #713f12;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 2px solid #fef08a;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    pointer-events: none;
+    z-index: 999;
+    animation: floatUp 1.05s ease-out forwards;
+  }
+  .coin-particle.vip { background: linear-gradient(135deg, #38bdf8, #818cf8); color: #fff; border-color: #bae6fd; }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.85); }
+    100% { opacity: 0; transform: translateY(-135px) scale(1.25); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <div class="app-title">ALCANCIA 4.1</div>
+    <div class="badges-top">
+      <div class="xp-pill" id="xpPointsBadge">0 XP (x1)</div>
+      <div class="streak-badge" id="streakBadge">0 DIAS</div>
+    </div>
+  </div>
+  <div class="wallet-card" id="walletCard">
+    <div class="holo-sheen" id="holoSheen"></div>
+    <div class="card-header">
+      <div class="rank-pill" id="rankName">NIVEL BRONCE</div>
+      <button class="skin-btn" onclick="cycleSkin()" id="skinBtn">SKIN: BASE</button>
+    </div>
+    <div class="balance-label">Saldo Disponible</div>
+    <div class="balance-amount" id="balanceDisplay">C$ 0.00</div>
+    <div class="xp-section">
+      <div class="xp-info">
+        <span id="nextRankText">Siguiente: Plata</span>
+        <span id="xpPercent">0%</span>
+      </div>
+      <div class="xp-bar-bg">
+        <div class="xp-bar-fill" id="xpBar"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bills-section">
+    <div class="bills-title">
+      <span>Billetes (1 toque)</span>
+      <div class="mode-toggle">
+        <button class="mode-btn active-save" id="btnModeSave" onclick="setBillMode('save')">+ SUMAR</button>
+        <button class="mode-btn" id="btnModeWithdraw" onclick="setBillMode('withdraw')">- RESTAR</button>
+      </div>
+    </div>
+    <div class="bills-grid" id="billsGrid">
+      <button class="bill-btn b-10" id="bill10" onclick="quickBill(10)">+10</button>
+      <button class="bill-btn b-20" id="bill20" onclick="quickBill(20)">+20</button>
+      <button class="bill-btn b-50" id="bill50" onclick="quickBill(50)">+50</button>
+      <button class="bill-btn b-100" id="bill100" onclick="quickBill(100)">+100</button>
+      <button class="bill-btn b-500" id="bill500" onclick="quickBill(500)">+500</button>
+    </div>
+  </div>
+  <div class="medals-box">
+    <div class="medals-title">
+      <span>Medallas Permanentes</span>
+      <span id="medalsCount">1 / 4</span>
+    </div>
+    <div class="medals-grid">
+      <div class="medal unlocked" id="m-bronce" style="--m-color:#cd7f32; --m-glow:rgba(205,127,50,0.35);">
+        <div class="medal-icon">I</div>
+        <div class="medal-name">Bronce</div>
+      </div>
+      <div class="medal" id="m-plata" style="--m-color:#e2e8f0; --m-glow:rgba(226,232,240,0.35);">
+        <div class="medal-icon">II</div>
+        <div class="medal-name">Plata</div>
+      </div>
+      <div class="medal" id="m-oro" style="--m-color:#facc15; --m-glow:rgba(250,204,21,0.4);">
+        <div class="medal-icon">III</div>
+        <div class="medal-name">Oro</div>
+      </div>
+      <div class="medal" id="m-diamante" style="--m-color:#38bdf8; --m-glow:rgba(56,189,248,0.45);">
+        <div class="medal-icon">IV</div>
+        <div class="medal-name">Diamante</div>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="input-group">
+      <input type="number" id="amountInput" placeholder="Otro monto (C$)" inputmode="decimal">
+      <input type="text" id="noteInput" placeholder="Nota o motivo (ej. Mesada, Salida)">
+    </div>
+    <div class="btn-row">
+      <button class="btn-save" onclick="addTransaction('save')">+ Depositar</button>
+      <button class="btn-withdraw" onclick="addTransaction('withdraw')">- Retirar</button>
+    </div>
+  </div>
+  <div class="tools-bar">
+    <button class="btn-tool btn-audit" onclick="auditCash()">Contar Fisico</button>
+    <button class="btn-tool btn-empty" onclick="withdrawAll()">Sacar Todo</button>
+    <button class="btn-tool" onclick="exportBackup()">Respaldo</button>
+    <button class="btn-tool" onclick="importBackup()">Restaurar</button>
+  </div>
+  <div class="history-header">
+    <span>Movimientos Recientes</span>
+    <span id="totalOps">0 reg.</span>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<script>
+  const STORAGE_KEY = 'alcancia_datos_maestro';
+  let billMode = 'save';
+
+  function loadAndMigrateData() {
+    let saved = localStorage.getItem(STORAGE_KEY);
+    let base = {
+      balance: 0,
+      transactions: [],
+      streak: 0,
+      lastSaveDate: null,
+      lastAuditDate: null,
+      xp: 0,
+      unlockedRanks: ['bronce'],
+      activeSkin: 'base'
+    };
+
+    if (saved) {
+      let parsed = JSON.parse(saved);
+      return Object.assign(base, parsed);
+    }
+
+    const oldKeys = ['alcancia_v3', 'alcancia_v2', 'alcancia_datos', 'alcancia', 'ahorro_datos', 'mi_alcancia'];
+    for (let k of oldKeys) {
+      let raw = localStorage.getItem(k);
+      if (raw) {
+        try {
+          let parsed = JSON.parse(raw);
+          if (typeof parsed.balance === 'number' || typeof parsed.saldo === 'number') {
+            base.balance = parsed.balance ?? parsed.saldo ?? 0;
+            base.transactions = parsed.transactions ?? parsed.movimientos ?? parsed.historial ?? [];
+            base.streak = parsed.streak ?? (base.balance > 0 ? 1 : 0);
+            base.lastSaveDate = parsed.lastSaveDate ?? null;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+            return base;
+          }
+        } catch (e) {}
+      }
+    }
+    return base;
+  }
+
+  let data = loadAndMigrateData();
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function setBillMode(mode) {
+    billMode = mode;
+    const grid = document.getElementById('billsGrid');
+    const bSave = document.getElementById('btnModeSave');
+    const bWith = document.getElementById('btnModeWithdraw');
+    const sign = mode === 'save' ? '+' : '-';
+
+    [10, 20, 50, 100, 500].forEach(val => {
+      document.getElementById('bill' + val).innerText = sign + val;
+    });
+
+    if (mode === 'save') {
+      grid.classList.remove('withdraw-mode');
+      bSave.className = 'mode-btn active-save';
+      bWith.className = 'mode-btn';
+    } else {
+      grid.classList.add('withdraw-mode');
+      bSave.className = 'mode-btn';
+      bWith.className = 'mode-btn active-withdraw';
+    }
+  }
+
+  function quickBill(amount) {
+    const note = billMode === 'save' ? 'Billete de C$ ' + amount : 'Retiro rapido C$ ' + amount;
+    processTransaction(billMode, amount, note);
+  }
+
+  function withdrawAll() {
+    if (data.balance <= 0) {
+      alert('Tu alcancia ya esta en C$ 0.00');
+      return;
+    }
+    if (confirm('Seguro que quieres retirar todo tu saldo (C$ ' + data.balance.toFixed(2) + ')?')) {
+      processTransaction('withdraw', data.balance, 'Retiro total de alcancia');
+    }
+  }
+
+  const cardEl = document.getElementById('walletCard');
+  function handleTilt(clientX, clientY) {
+    const rect = cardEl.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -10;
+    const rotateY = ((x - centerX) / centerX) * 10;
+
+    cardEl.style.transform = `rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg)`;
+    cardEl.style.setProperty('--mx', ((x / rect.width) * 100).toFixed(0) + '%');
+    cardEl.style.setProperty('--my', ((y / rect.height) * 100).toFixed(0) + '%');
+  }
+  function resetTilt() {
+    cardEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+  }
+  cardEl.addEventListener('mousemove', e => handleTilt(e.clientX, e.clientY));
+  cardEl.addEventListener('mouseleave', resetTilt);
+  cardEl.addEventListener('touchmove', e => {
+    if (e.touches.length > 0) {
+      handleTilt(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, {passive: true});
+  cardEl.addEventListener('touchend', resetTilt);
+
+  function auditCash() {
+    const realStr = prompt('Cuenta tus billetes reales. Cuanto dinero fisico tienes exactamente ahora mismo (en C$)?');
+    if (realStr === null) return;
+    const realAmount = parseFloat(realStr);
+    if (isNaN(realAmount) || realAmount < 0) {
+      alert('Ingresa una cantidad valida.');
+      return;
+    }
+
+    const diff = realAmount - data.balance;
+    const now = new Date();
+    const dateTime = now.toLocaleDateString('es-NI') + ' - ' + now.toLocaleTimeString('es-NI', {hour: '2-digit', minute:'2-digit'});
+    const today = getTodayStr();
+
+    if (Math.abs(diff) < 0.01) {
+      if (data.lastAuditDate !== today) {
+        data.xp = (data.xp || 0) + 50;
+        data.lastAuditDate = today;
+        saveData();
+        render();
+        playSound('levelup', 'oro');
+        spawnParticles(12, true, '+50 XP');
+        alert('Exacto! Tu alcancia real coincide al centavo. Ganaste +50 XP por honestidad.');
+      } else {
+        alert('Todo coincide al centavo. Ya reclamaste tu bono de auditoria hoy.');
+      }
+    } else if (diff < 0) {
+      const missing = Math.abs(diff);
+      data.balance = realAmount;
+      data.streak = 0;
+      data.transactions.unshift({
+        type: 'withdraw',
+        amount: missing,
+        note: 'Ajuste por conteo fisico',
+        date: dateTime
+      });
+      saveData();
+      render();
+      playSound('withdraw', 'bronce');
+      alert('Saldo ajustado a C$ ' + realAmount.toFixed(2) + '. Se registro una salida de C$ ' + missing.toFixed(2) + ' y se reinicio la racha.');
+    } else {
+      data.balance = realAmount;
+      data.transactions.unshift({
+        type: 'save',
+        amount: diff,
+        note: 'Sobrante encontrado en conteo',
+        date: dateTime
+      });
+      saveData();
+      render();
+      playSound('coin', 'oro');
+      spawnParticles(8, false, '+C$ ' + diff);
+      alert('Encontraste dinero extra! Se sumaron C$ ' + diff.toFixed(2) + ' a tu saldo.');
+    }
+  }
+
+  function exportBackup() {
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Codigo de respaldo copiado. Guardalo en tus Notas del iPhone.');
+      }).catch(() => {
+        prompt('Copia este codigo y guardalo en tus Notas:', code);
+      });
+    } else {
+      prompt('Copia este codigo y guardalo en tus Notas:', code);
+    }
+  }
+
+  function importBackup() {
+    const code = prompt('Pega aqui tu codigo de respaldo:');
+    if (!code) return;
+    try {
+      const decoded = decodeURIComponent(escape(atob(code.trim())));
+      const parsed = JSON.parse(decoded);
+      if (typeof parsed.balance === 'number' && Array.isArray(parsed.transactions)) {
+        data = Object.assign({ xp: 0, unlockedRanks: ['bronce'], activeSkin: 'base' }, parsed);
+        saveData();
+        render();
+        alert('Progreso restaurado con exito.');
+      } else {
+        alert('El codigo no es valido.');
+      }
+    } catch (e) {
+      alert('No se pudo leer el codigo.');
+    }
+  }
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, delay, duration, type, vol) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  function playSound(type, rankId) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (type === 'levelup') {
+      playTone(523.25, 0.00, 0.18, 'triangle', 0.22);
+      playTone(659.25, 0.12, 0.18, 'triangle', 0.22);
+      playTone(783.99, 0.24, 0.18, 'triangle', 0.22);
+      playTone(1046.50, 0.36, 0.45, 'sine', 0.25);
+      return;
+    }
+    if (type === 'coin') {
+      if (rankId === 'diamante') {
+        playTone(1174.66, 0, 0.12, 'sine', 0.2);
+        playTone(1567.98, 0.07, 0.15, 'sine', 0.2);
+        playTone(2093.00, 0.14, 0.35, 'sine', 0.22);
+      } else if (rankId === 'oro') {
+        playTone(1046.50, 0, 0.12, 'sine', 0.2);
+        playTone(1567.98, 0.08, 0.35, 'sine', 0.22);
+      } else {
+        playTone(987.77, 0, 0.12, 'sine', 0.2);
+        playTone(1318.51, 0.08, 0.32, 'sine', 0.2);
+      }
+    } else {
+      playTone(280, 0, 0.25, 'triangle', 0.18);
+    }
+  }
+
+  function spawnParticles(count, isVip, customLabel) {
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'coin-particle' + (isVip ? ' vip' : '');
+      el.innerText = customLabel || (isVip ? 'VIP' : '+C$');
+      el.style.left = (15 + Math.random() * 70) + 'vw';
+      el.style.top = (40 + Math.random() * 20) + 'vh';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1050);
+    }
+  }
+
+  function getTodayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  }
+
+  function getYesterdayStr() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  }
+
+  function getRankInfo(balance) {
+    if (balance >= 5000) {
+      return { id: 'diamante', name: 'NIVEL DIAMANTE', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)', min: 5000, max: 10000, next: 'Nivel Maximo', mult: 3 };
+    } else if (balance >= 2000) {
+      return { id: 'oro', name: 'NIVEL ORO', color: '#facc15', glow: 'rgba(250, 204, 21, 0.4)', min: 2000, max: 5000, next: 'Diamante (C$ 5,000)', mult: 2 };
+    } else if (balance >= 500) {
+      return { id: 'plata', name: 'NIVEL PLATA', color: '#e2e8f0', glow: 'rgba(226, 232, 240, 0.35)', min: 500, max: 2000, next: 'Oro (C$ 2,000)', mult: 1.5 };
+    }
+    return { id: 'bronce', name: 'NIVEL BRONCE', color: '#cd7f32', glow: 'rgba(205, 127, 50, 0.3)', min: 0, max: 500, next: 'Plata (C$ 500)', mult: 1 };
+  }
+
+  function cycleSkin() {
+    const available = ['base'];
+    if (data.unlockedRanks.includes('plata')) available.push('plata');
+    if (data.unlockedRanks.includes('oro')) available.push('oro');
+    if (data.unlockedRanks.includes('diamante')) available.push('diamante');
+
+    if (available.length === 1) {
+      alert('Llega a Nivel Plata (C$ 500) para desbloquear tu primera Skin nueva.');
+      return;
+    }
+    let idx = available.indexOf(data.activeSkin);
+    data.activeSkin = available[(idx + 1) % available.length];
+    saveData();
+    render();
+  }
+
+  function updateRankUI(balance) {
+    const info = getRankInfo(balance);
+    if (!data.unlockedRanks.includes(info.id)) {
+      data.unlockedRanks.push(info.id);
+    }
+
+    cardEl.className = 'wallet-card' + (data.activeSkin !== 'base' ? ' skin-' + data.activeSkin : '');
+    cardEl.style.setProperty('--rank-color', info.color);
+    cardEl.style.setProperty('--glow-color', info.glow);
+
+    document.getElementById('rankName').innerText = info.name;
+    document.getElementById('skinBtn').innerText = 'SKIN: ' + data.activeSkin.toUpperCase();
+    document.getElementById('nextRankText').innerText = info.id === 'diamante' ? 'Rango Leyenda' : 'Siguiente: ' + info.next;
+
+    let pct = info.id === 'diamante' ? 100 : Math.min(100, Math.max(0, ((balance - info.min) / (info.max - info.min)) * 100));
+    document.getElementById('xpBar').style.width = pct.toFixed(0) + '%';
+    document.getElementById('xpPercent').innerText = pct.toFixed(0) + '%';
+    document.getElementById('xpPointsBadge').innerText = Math.floor(data.xp || 0) + ' XP (x' + info.mult + ')';
+
+    ['bronce', 'plata', 'oro', 'diamante'].forEach(r => {
+      const el = document.getElementById('m-' + r);
+      if (data.unlockedRanks.includes(r)) {
+        el.classList.add('unlocked');
+      } else {
+        el.classList.remove('unlocked');
+      }
+    });
+    document.getElementById('medalsCount').innerText = data.unlockedRanks.length + ' / 4';
+  }
+
+  function addTransaction(type) {
+    const amountVal = parseFloat(document.getElementById('amountInput').value);
+    const noteVal = document.getElementById('noteInput').value.trim();
+
+    if (isNaN(amountVal) || amountVal <= 0) {
+      alert('Ingresa un monto valido.');
+      return;
+    }
+    processTransaction(type, amountVal, noteVal);
+  }
+
+  function processTransaction(type, amountVal, noteVal) {
+    if (type === 'withdraw' && amountVal > data.balance) {
+      alert('No tienes saldo suficiente.');
+      return;
+    }
+
+    const now = new Date();
+    const dateTime = now.toLocaleDateString('es-NI') + ' - ' + now.toLocaleTimeString('es-NI', {hour: '2-digit', minute:'2-digit'});
+    const prevRank = getRankInfo(data.balance).id;
+
+    if (type === 'save') {
+      const currentMult = getRankInfo(data.balance).mult;
+      data.balance += amountVal;
+      data.xp = (data.xp || 0) + Math.round(amountVal * currentMult);
+
+      const today = getTodayStr();
+      const yesterday = getYesterdayStr();
+      if (data.lastSaveDate === yesterday) {
+        data.streak += 1;
+      } else if (data.lastSaveDate !== today) {
+        data.streak = 1;
+      }
+      data.lastSaveDate = today;
+
+      const newRank = getRankInfo(data.balance);
+      const isFirstTimeRank = !data.unlockedRanks.includes(newRank.id);
+      if (isFirstTimeRank) {
+        data.unlockedRanks.push(newRank.id);
+        data.activeSkin = newRank.id;
+        playSound('levelup', newRank.id);
+        spawnParticles(16, true, 'SUBISTE!');
+      } else {
+        playSound('coin', newRank.id);
+        spawnParticles(7, newRank.id === 'diamante', '+C$ ' + amountVal);
+      }
+    } else {
+      data.balance -= amountVal;
+      data.streak = 0;
+      playSound('withdraw', prevRank);
+    }
+
+    data.transactions.unshift({
+      type: type,
+      amount: amountVal,
+      note: noteVal || (type === 'save' ? 'Deposito rapido' : 'Retiro'),
+      date: dateTime
+    });
+
+    saveData();
+    document.getElementById('amountInput').value = '';
+    document.getElementById('noteInput').value = '';
+    render();
+  }
+
+  function render() {
+    document.getElementById('balanceDisplay').innerText = 'C$ ' + data.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('streakBadge').innerText = data.streak + (data.streak === 1 ? ' DIA' : ' DIAS');
+    document.getElementById('totalOps').innerText = data.transactions.length + ' reg.';
+    updateRankUI(data.balance);
+
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    data.transactions.forEach(tx => {
+      const monto = tx.amount ?? tx.monto ?? 0;
+      const nota = tx.note ?? tx.nota ?? tx.motivo ?? 'Movimiento';
+      const fecha = tx.date ?? tx.fecha ?? '';
+      const esIngreso = (tx.type === 'save' || tx.tipo === 'deposito' || tx.tipo === 'ingreso');
+
+      const div = document.createElement('div');
+      div.className = 'tx-item';
+      div.innerHTML = `
+        <div>
+          <div class="tx-note">${nota}</div>
+          <div class="tx-date">${fecha}</div>
+        </div>
+        <div class="tx-amount ${esIngreso ? 'plus' : 'minus'}">
+          ${esIngreso ? '+' : '-'}C$ ${Number(monto).toFixed(2)}
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
