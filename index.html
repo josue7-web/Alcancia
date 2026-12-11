@@ -37,6 +37,11 @@
     font-size: 12px;
     font-weight: 700;
     box-shadow: 0 0 15px rgba(255, 81, 47, 0.4);
+    transition: all 0.3s ease;
+  }
+  .streak-badge.shielded {
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
   }
   .wallet-card {
     background: linear-gradient(135deg, #161b26 0%, #0f172a 100%);
@@ -64,7 +69,7 @@
     pointer-events: none;
     mix-blend-mode: screen;
   }
-  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; position: relative; z-index: 2; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; position: relative; z-index: 2; }
   .rank-pill {
     padding: 5px 12px;
     border-radius: 12px;
@@ -87,8 +92,29 @@
     cursor: pointer;
   }
   .balance-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 2; }
-  .balance-amount { font-size: 38px; font-weight: 800; margin: 4px 0 14px 0; color: #ffffff; position: relative; z-index: 2; }
-  .xp-section { margin-top: 6px; position: relative; z-index: 2; }
+  .balance-amount { font-size: 38px; font-weight: 800; margin: 4px 0 6px 0; color: #ffffff; position: relative; z-index: 2; cursor: pointer; }
+  .usd-row { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; position: relative; z-index: 2; }
+  .usd-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rate-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #94a3b8;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .xp-section { margin-top: 4px; position: relative; z-index: 2; }
   .xp-info { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
   .xp-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 10px; overflow: hidden; }
   .xp-bar-fill {
@@ -99,14 +125,14 @@
     border-radius: 10px;
     transition: width 0.5s ease;
   }
-  .bills-section, .medals-box {
+  .bills-section, .medals-box, .goal-box, .shield-box {
     background: #111520;
     border: 1px solid rgba(255,255,255,0.07);
     border-radius: 18px;
     padding: 12px;
     margin-bottom: 14px;
   }
-  .bills-title, .medals-title {
+  .bills-title, .medals-title, .goal-title {
     font-size: 11px;
     color: #94a3b8;
     text-transform: uppercase;
@@ -115,6 +141,51 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .goal-edit-btn {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .goal-main { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .goal-name { font-size: 14px; font-weight: 800; color: #f8fafc; }
+  .goal-numbers { font-size: 12px; font-weight: 700; color: #34d399; }
+  .goal-bar-bg { width: 100%; height: 9px; background: #080a0f; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06); }
+  .goal-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981, #38bdf8);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+  .goal-sub { font-size: 11px; color: #64748b; margin-top: 6px; display: flex; justify-content: space-between; }
+  .shield-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .shield-info-title { font-size: 12px; font-weight: 800; color: #f1f5f9; }
+  .shield-info-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .shield-btn {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .shield-btn.active {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.4);
   }
   .mode-toggle {
     display: flex;
@@ -258,8 +329,12 @@
       <div class="rank-pill" id="rankName">NIVEL BRONCE</div>
       <button class="skin-btn" onclick="cycleSkin()" id="skinBtn">SKIN: BASE</button>
     </div>
-    <div class="balance-label">Saldo Disponible</div>
-    <div class="balance-amount" id="balanceDisplay">C$ 0.00</div>
+    <div class="balance-label" id="balanceLabel">Saldo Disponible (Cordobas)</div>
+    <div class="balance-amount" id="balanceDisplay" onclick="toggleCurrencyView()">C$ 0.00</div>
+    <div class="usd-row">
+      <button class="usd-pill" id="usdToggleBtn" onclick="toggleCurrencyView()">≈ US$ 0.00</button>
+      <button class="rate-btn" id="rateBtn" onclick="changeExchangeRate()">Tasa: 36.62</button>
+    </div>
     <div class="xp-section">
       <div class="xp-info">
         <span id="nextRankText">Siguiente: Plata</span>
@@ -268,6 +343,23 @@
       <div class="xp-bar-bg">
         <div class="xp-bar-fill" id="xpBar"></div>
       </div>
+    </div>
+  </div>
+  <div class="goal-box">
+    <div class="goal-title">
+      <span>Meta de Ahorro</span>
+      <button class="goal-edit-btn" onclick="editGoal()">Editar Meta</button>
+    </div>
+    <div class="goal-main">
+      <span class="goal-name" id="goalNameDisplay">Sin meta definida</span>
+      <span class="goal-numbers" id="goalPctDisplay">0%</span>
+    </div>
+    <div class="goal-bar-bg">
+      <div class="goal-bar-fill" id="goalBar"></div>
+    </div>
+    <div class="goal-sub">
+      <span id="goalTargetDisplay">Objetivo: C$ 0.00</span>
+      <span id="goalLeftDisplay">Toca Editar Meta</span>
     </div>
   </div>
   <div class="bills-section">
@@ -285,6 +377,13 @@
       <button class="bill-btn b-100" id="bill100" onclick="quickBill(100)">+100</button>
       <button class="bill-btn b-500" id="bill500" onclick="quickBill(500)">+500</button>
     </div>
+  </div>
+  <div class="shield-box">
+    <div>
+      <div class="shield-info-title" id="shieldTitle">Escudo de Racha: Inactivo</div>
+      <div class="shield-info-desc" id="shieldDesc">Protege tus dias seguidos si retiras dinero (500 XP)</div>
+    </div>
+    <button class="shield-btn" id="shieldBtn" onclick="buyStreakShield()">Activar (500 XP)</button>
   </div>
   <div class="medals-box">
     <div class="medals-title">
@@ -335,6 +434,7 @@
 <script>
   const STORAGE_KEY = 'alcancia_datos_maestro';
   let billMode = 'save';
+  let showUsdMain = false;
 
   function loadAndMigrateData() {
     let saved = localStorage.getItem(STORAGE_KEY);
@@ -346,7 +446,11 @@
       lastAuditDate: null,
       xp: 0,
       unlockedRanks: ['bronce'],
-      activeSkin: 'base'
+      activeSkin: 'base',
+      goalName: '',
+      goalTarget: 0,
+      hasShield: false,
+      usdRate: 36.62
     };
 
     if (saved) {
@@ -378,6 +482,60 @@
 
   function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function toggleCurrencyView() {
+    showUsdMain = !showUsdMain;
+    render();
+  }
+
+  function changeExchangeRate() {
+    const current = data.usdRate || 36.62;
+    const input = prompt('Ingresa el tipo de cambio actual (Cordobas por 1 Dolar):', current);
+    if (input === null) return;
+    const val = parseFloat(input);
+    if (isNaN(val) || val <= 0) {
+      alert('Ingresa una tasa valida.');
+      return;
+    }
+    data.usdRate = val;
+    saveData();
+    render();
+  }
+
+  function editGoal() {
+    const name = prompt('Que quieres lograr o comprar con esta meta? (ej. Telefono, Bicicleta, Ahorro):', data.goalName || '');
+    if (name === null) return;
+    const targetStr = prompt('Cuantos Cordobas (C$) necesitas juntar en total?:', data.goalTarget > 0 ? data.goalTarget : '');
+    if (targetStr === null) return;
+    const target = parseFloat(targetStr);
+    if (isNaN(target) || target <= 0) {
+      alert('Ingresa un monto objetivo mayor a 0.');
+      return;
+    }
+    data.goalName = name.trim() || 'Mi Meta';
+    data.goalTarget = target;
+    saveData();
+    render();
+  }
+
+  function buyStreakShield() {
+    if (data.hasShield) {
+      alert('Ya tienes un Escudo de Racha activo. Se usara automaticamente la proxima vez que retires dinero.');
+      return;
+    }
+    if ((data.xp || 0) < 500) {
+      alert('Necesitas 500 XP para activar un Escudo de Racha. Sigue ahorrando o haz tu conteo fisico diario.');
+      return;
+    }
+    if (confirm('Gastar 500 XP para activar un Escudo de Racha?')) {
+      data.xp -= 500;
+      data.hasShield = true;
+      saveData();
+      render();
+      playSound('levelup', 'diamante');
+      spawnParticles(10, true, 'ESCUDO!');
+    }
   }
 
   function setBillMode(mode) {
@@ -472,7 +630,13 @@
     } else if (diff < 0) {
       const missing = Math.abs(diff);
       data.balance = realAmount;
-      data.streak = 0;
+      let shieldMsg = ' y se reinicio la racha.';
+      if (data.hasShield && data.streak > 0) {
+        data.hasShield = false;
+        shieldMsg = ', pero tu Escudo de Racha salvo tus ' + data.streak + ' dias.';
+      } else {
+        data.streak = 0;
+      }
       data.transactions.unshift({
         type: 'withdraw',
         amount: missing,
@@ -482,7 +646,7 @@
       saveData();
       render();
       playSound('withdraw', 'bronce');
-      alert('Saldo ajustado a C$ ' + realAmount.toFixed(2) + '. Se registro una salida de C$ ' + missing.toFixed(2) + ' y se reinicio la racha.');
+      alert('Saldo ajustado a C$ ' + realAmount.toFixed(2) + '. Se registro una salida de C$ ' + missing.toFixed(2) + shieldMsg);
     } else {
       data.balance = realAmount;
       data.transactions.unshift({
@@ -519,7 +683,15 @@
       const decoded = decodeURIComponent(escape(atob(code.trim())));
       const parsed = JSON.parse(decoded);
       if (typeof parsed.balance === 'number' && Array.isArray(parsed.transactions)) {
-        data = Object.assign({ xp: 0, unlockedRanks: ['bronce'], activeSkin: 'base' }, parsed);
+        data = Object.assign({
+          xp: 0,
+          unlockedRanks: ['bronce'],
+          activeSkin: 'base',
+          goalName: '',
+          goalTarget: 0,
+          hasShield: false,
+          usdRate: 36.62
+        }, parsed);
         saveData();
         render();
         alert('Progreso restaurado con exito.');
@@ -699,7 +871,12 @@
       }
     } else {
       data.balance -= amountVal;
-      data.streak = 0;
+      if (data.hasShield && data.streak > 0) {
+        data.hasShield = false;
+        spawnParticles(10, true, 'ESCUDO USADO');
+      } else {
+        data.streak = 0;
+      }
       playSound('withdraw', prevRank);
     }
 
@@ -717,8 +894,55 @@
   }
 
   function render() {
-    document.getElementById('balanceDisplay').innerText = 'C$ ' + data.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    document.getElementById('streakBadge').innerText = data.streak + (data.streak === 1 ? ' DIA' : ' DIAS');
+    const rate = data.usdRate || 36.62;
+    const usdVal = data.balance / rate;
+    const cordobasFmt = 'C$ ' + data.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const usdFmt = 'US$ ' + usdVal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    if (showUsdMain) {
+      document.getElementById('balanceLabel').innerText = 'Saldo Equivalente (Dolares)';
+      document.getElementById('balanceDisplay').innerText = usdFmt;
+      document.getElementById('usdToggleBtn').innerText = '≈ ' + cordobasFmt;
+    } else {
+      document.getElementById('balanceLabel').innerText = 'Saldo Disponible (Cordobas)';
+      document.getElementById('balanceDisplay').innerText = cordobasFmt;
+      document.getElementById('usdToggleBtn').innerText = '≈ ' + usdFmt;
+    }
+    document.getElementById('rateBtn').innerText = 'Tasa: ' + rate.toFixed(2);
+
+    const streakEl = document.getElementById('streakBadge');
+    streakEl.innerText = data.streak + (data.streak === 1 ? ' DIA' : ' DIAS') + (data.hasShield ? ' [ESC]' : '');
+    streakEl.className = 'streak-badge' + (data.hasShield ? ' shielded' : '');
+
+    const shieldBtn = document.getElementById('shieldBtn');
+    if (data.hasShield) {
+      document.getElementById('shieldTitle').innerText = 'Escudo de Racha: ACTIVO';
+      document.getElementById('shieldDesc').innerText = 'Tu racha esta protegida contra el proximo retiro';
+      shieldBtn.innerText = 'Protegido';
+      shieldBtn.className = 'shield-btn active';
+    } else {
+      document.getElementById('shieldTitle').innerText = 'Escudo de Racha: Inactivo';
+      document.getElementById('shieldDesc').innerText = 'Protege tus dias seguidos si retiras dinero (500 XP)';
+      shieldBtn.innerText = 'Activar (500 XP)';
+      shieldBtn.className = 'shield-btn';
+    }
+
+    if (data.goalTarget > 0) {
+      const pctGoal = Math.min(100, Math.max(0, (data.balance / data.goalTarget) * 100));
+      const left = Math.max(0, data.goalTarget - data.balance);
+      document.getElementById('goalNameDisplay').innerText = data.goalName;
+      document.getElementById('goalPctDisplay').innerText = pctGoal.toFixed(0) + '%';
+      document.getElementById('goalBar').style.width = pctGoal.toFixed(0) + '%';
+      document.getElementById('goalTargetDisplay').innerText = 'Objetivo: C$ ' + data.goalTarget.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      document.getElementById('goalLeftDisplay').innerText = left === 0 ? 'Meta completada!' : 'Faltan C$ ' + left.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    } else {
+      document.getElementById('goalNameDisplay').innerText = 'Sin meta definida';
+      document.getElementById('goalPctDisplay').innerText = '0%';
+      document.getElementById('goalBar').style.width = '0%';
+      document.getElementById('goalTargetDisplay').innerText = 'Objetivo: C$ 0.00';
+      document.getElementById('goalLeftDisplay').innerText = 'Toca Editar Meta';
+    }
+
     document.getElementById('totalOps').innerText = data.transactions.length + ' reg.';
     updateRankUI(data.balance);
 
